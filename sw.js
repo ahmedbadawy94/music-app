@@ -5,7 +5,7 @@
 // Every deploy must change CACHE below. Assets are fetched network-first so a
 // new build reaches phones that already installed the app, with the cache kept
 // only as the offline fallback.
-const CACHE = 'musiqa-shell-v3';
+const CACHE = 'musiqa-shell-v4';
 const SHELL = [
     './',
     './index.html',
