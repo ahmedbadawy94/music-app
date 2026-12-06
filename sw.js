@@ -1,7 +1,11 @@
 // Offline shell for the music app. The library itself lives in IndexedDB on the
 // device, so it is already available offline; this caches the page, the script,
 // the styles and the icons so the app opens with no network at all.
-const CACHE = 'musiqa-shell-v2';
+//
+// Every deploy must change CACHE below. Assets are fetched network-first so a
+// new build reaches phones that already installed the app, with the cache kept
+// only as the offline fallback.
+const CACHE = 'musiqa-shell-v3';
 const SHELL = [
     './',
     './index.html',
@@ -33,28 +37,19 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
+    const networkFirst = (fallbackKey) =>
+        fetch(request, { cache: 'no-cache' })
+            .then((response) => {
+                const copy = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(fallbackKey || request, copy));
+                return response;
+            })
+            .catch(() => caches.match(fallbackKey || request));
+
     if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
-                    return response;
-                })
-                .catch(() => caches.match('./index.html')),
-        );
+        event.respondWith(networkFirst('./index.html'));
         return;
     }
 
-    event.respondWith(
-        caches.match(request).then(
-            (hit) =>
-                hit ||
-                fetch(request).then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put(request, copy));
-                    return response;
-                }),
-        ),
-    );
+    event.respondWith(networkFirst(null));
 });

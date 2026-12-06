@@ -267,19 +267,6 @@
 
   window.MusicLock = { openSettings: openSettings, lockNow: lockNow, hasPin: function () { return !!lockState.pin; } };
 
-  // Discreet way back into the lock settings from inside the app: three quick taps
-  // in the top-left corner (44x44) open the same sheet as [data-lock-settings].
-  (function () {
-    var taps = [];
-    document.addEventListener('pointerdown', function (e) {
-      if (e.clientX > 44 || e.clientY > 44) return;
-      var now = Date.now();
-      taps = taps.filter(function (t) { return now - t < 700; });
-      taps.push(now);
-      if (taps.length >= 3) { taps = []; openSettings(); }
-    }, true);
-  })();
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
