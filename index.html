@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="ms-standalone">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>موسيقى</title>
+    <meta name="description" content="مشغّل موسيقى بواجهة آبل ومحرر صوت" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="موسيقى" />
+    <link rel="stylesheet" href="./app.css" />
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: #000;
+            overscroll-behavior: none;
+        }
+        /* the app stays hidden until the lock screen is passed */
+        html.music-locked #root { visibility: hidden; }
+    </style>
+    <script>
+        /* set before the app renders so the library never flashes on screen unlocked */
+        document.documentElement.classList.add('music-locked');
+        window.setTimeout(function () {
+            if (!document.getElementById('music-lock')) {
+                document.documentElement.classList.remove('music-locked');
+            }
+        }, 2500);
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    <script src="./lock.js"></script>
+    <script type="module" src="./app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js').catch(function () {
+                    /* offline caching is a bonus, the app works without it */
+                });
+            });
+        }
+    </script>
+</body>
+</html>
